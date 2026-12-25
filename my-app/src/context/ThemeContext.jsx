@@ -1,40 +1,19 @@
-import { createContext, useContext, useState, useEffect } from 'react'
-
-const ThemeContext = createContext()
-
-export const ThemeProvider = ({ children }) => {
-  const [isDarkMode, setIsDarkMode] = useState(false)
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme')
-    if (savedTheme) {
-      setIsDarkMode(savedTheme === 'dark')
-    } else {
-      // Default to light mode
-      setIsDarkMode(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light')
-    document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light')
+﻿import { useState, useLayoutEffect } from 'react'
+import { ThemeContext } from './theme'
+export function ThemeProvider({ children }) {
+  const [isDarkMode, set] = useState(
+    () => localStorage.getItem('theme') === 'dark',
+  )
+  useLayoutEffect(() => {
+    const value = isDarkMode ? 'dark' : 'light'
+    document.documentElement.dataset.theme = value
+    localStorage.setItem('theme', value)
   }, [isDarkMode])
-
-  const toggleTheme = () => {
-    setIsDarkMode(!isDarkMode)
-  }
-
   return (
-    <ThemeContext.Provider value={{ isDarkMode, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{ isDarkMode, toggleTheme: () => set(!isDarkMode) }}
+    >
       {children}
     </ThemeContext.Provider>
   )
 }
-
-export const useTheme = () => {
-  const context = useContext(ThemeContext)
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider')
-  }
-  return context
-} 

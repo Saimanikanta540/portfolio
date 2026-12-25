@@ -1,386 +1,63 @@
-import styled from '@emotion/styled'
-import { motion } from 'framer-motion'
-import { useState } from 'react'
-import { FaGithub, FaLinkedin, FaTwitter, FaEnvelope, FaPhone, FaMapMarkerAlt } from 'react-icons/fa'
+﻿import { useState } from 'react'
 import emailjs from '@emailjs/browser'
-import Container from './Container'
-
-const ContactSection = styled.section`
-  background-color: var(--bg-primary);
-  padding: 80px 0;
-  width: 70%;
-  margin: 0 auto;
-  display: flex;
-  justify-content: center;
-
-  @media (max-width: 1200px) {
-    width: 85%;
-  }
-
-  @media (max-width: 768px) {
-    width: 90%;
-    padding: 60px 0;
-  }
-`
-
-const SectionTitle = styled(motion.h2)`
-  font-size: 28px;
-  color: var(--text-primary);
-  margin-bottom: 48px;
-  font-weight: 700;
-  text-align: center;
-
-  @media (max-width: 768px) {
-    font-size: 24px;
-    margin-bottom: 36px;
-  }
-`
-
-const ContactContent = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 50px;
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-  }
-`
-
-const ContactInfo = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-`
-
-const ContactCard = styled(motion.div)`
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px;
-  background: var(--card-bg);
-  border-radius: 12px;
-  border: 1px solid var(--border-color);
-  transition: all 0.2s ease;
-
-  &:hover {
-    transform: translateY(-4px);
-    border-color: var(--text-primary);
-    box-shadow: 0 8px 24px var(--shadow-color);
-  }
-`
-
-const IconWrapper = styled.div`
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-secondary);
-  border-radius: 8px;
-  color: var(--text-primary);
-  font-size: 18px;
-`
-
-const InfoContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-`
-
-const InfoTitle = styled.h3`
-  font-size: 16px;
-  color: var(--text-primary);
-  font-weight: 500;
-`
-
-const InfoText = styled.p`
-  font-size: 14px;
-  color: var(--text-secondary);
-`
-
-const ContactForm = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-`
-
-const FormGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-`
-
-const Label = styled.label`
-  font-size: 14px;
-  color: var(--text-primary);
-  font-weight: 500;
-`
-
-const Input = styled.input`
-  padding: 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--card-bg);
-  color: var(--text-primary);
-  font-size: 14px;
-  transition: all 0.2s ease;
-
-  &:focus {
-    outline: none;
-    border-color: var(--text-primary);
-  }
-`
-
-const TextArea = styled.textarea`
-  padding: 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--card-bg);
-  color: var(--text-primary);
-  font-size: 14px;
-  min-height: 150px;
-  resize: vertical;
-  transition: all 0.2s ease;
-
-  &:focus {
-    outline: none;
-    border-color: var(--text-primary);
-  }
-`
-
-const SubmitButton = styled(motion.button)`
-  padding: 12px 24px;
-  background: var(--text-primary);
-  color: var(--bg-primary);
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: var(--text-primary);
-    transform: translateY(-2px);
-  }
-
-  &:disabled {
-    background: var(--text-secondary);
-    cursor: not-allowed;
-  }
-`
-
-const SocialLinks = styled.div`
-  display: flex;
-  gap: 15px;
-  margin-top: 20px;
-`
-
-const SocialIcon = styled(motion.a)`
-  color: var(--text-secondary);
-  font-size: 20px;
-  transition: all 0.3s ease;
-
-  &:hover {
-    color: var(--text-primary);
-  }
-`
-
-const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  })
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitStatus, setSubmitStatus] = useState(null)
-
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    })
-  }
-
-  const handleSubmit = async (e) => {
+import { email, linkedin } from '../profile'
+export default function Contact() {
+  const [status, set] = useState('')
+  async function send(e) {
     e.preventDefault()
-    setIsSubmitting(true)
-    setSubmitStatus(null)
-
+    const form = e.currentTarget
+    const data = Object.fromEntries(new FormData(form))
+    if (Object.values(data).some((value) => !value.trim()))
+      return set('Please complete every field.')
+    set('Sending…')
     try {
       await emailjs.send(
-        'service_i2on3ve', // Replace with your EmailJS service ID
-        'template_34n5sn5', // Replace with your EmailJS template ID
-        {
-          from_name: formData.name,
-          from_email: formData.email,
-          subject: formData.subject,
-          message: formData.message
-        },
-        'pEpnKGOv79-QTg_G6' // Replace with your EmailJS public key
+        'service_i2on3ve',
+        'template_34n5sn5',
+        data,
+        'pEpnKGOv79-QTg_G6',
       )
-
-      setSubmitStatus('success')
-      setFormData({
-        name: '',
-        email: '',
-        subject: '',
-        message: ''
-      })
-    } catch (error) {
-      setSubmitStatus('error')
-      console.error('Error sending email:', error)
-    } finally {
-      setIsSubmitting(false)
+      form.reset()
+      set('Message sent. Thank you!')
+    } catch {
+      set('Couldn’t send your message. Try again or email me directly.')
     }
   }
-
   return (
-    <ContactSection id="contact">
-      <Container>
-        <SectionTitle
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          Get in Touch
-        </SectionTitle>
-        <ContactContent>
-          <ContactInfo>
-            <ContactCard
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-            >
-              <IconWrapper>
-                <FaEnvelope />
-              </IconWrapper>
-              <InfoContent>
-                <InfoTitle>Email</InfoTitle>
-                <InfoText>saimanikanta0540@gmail.com</InfoText>
-              </InfoContent>
-            </ContactCard>
-            
-            <ContactCard
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <IconWrapper>
-                <FaMapMarkerAlt />
-              </IconWrapper>
-              <InfoContent>
-                <InfoTitle>Location</InfoTitle>
-                <InfoText>Chilakaluripet, Andhra Pradesh, India</InfoText>
-              </InfoContent>
-            </ContactCard>
-            <SocialLinks>
-              <SocialIcon
-                href="https://github.com/Saimanikanta540"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-              >
-                <FaGithub />
-              </SocialIcon>
-              <SocialIcon
-                href="https://www.linkedin.com/in/sai-manikanta-64510b301/"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-              >
-                <FaLinkedin />
-              </SocialIcon>
-              <SocialIcon
-                href="https://twitter.com/yourusername"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-              >
-                <FaTwitter />
-              </SocialIcon>
-            </SocialLinks>
-          </ContactInfo>
-          <ContactForm
-            onSubmit={handleSubmit}
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-          >
-            <FormGroup>
-              <Label htmlFor="name">Name</Label>
-              <Input
-                type="text"
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
+    <section id="contact">
+      <div className="wrap split">
+        <div>
+          <h2>Get in Touch</h2>
+          <p>Have a question about my work or an idea for a project?</p>
+          <a href={'mailto:' + email}>{email}</a>
+          <br />
+          <a href={linkedin}>LinkedIn ↗</a>
+        </div>
+        <form onSubmit={send}>
+          {[
+            ['Name', 'from_name'],
+            ['Email', 'from_email'],
+            ['Subject', 'subject'],
+          ].map(([label, key]) => (
+            <label key={key}>
+              {label}
+              <input
                 required
+                name={key}
+                type={label === 'Email' ? 'email' : 'text'}
               />
-            </FormGroup>
-            <FormGroup>
-              <Label htmlFor="email">Email</Label>
-              <Input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-              />
-            </FormGroup>
-            <FormGroup>
-              <Label htmlFor="subject">Subject</Label>
-              <Input
-                type="text"
-                id="subject"
-                name="subject"
-                value={formData.subject}
-                onChange={handleChange}
-                required
-              />
-            </FormGroup>
-            <FormGroup>
-              <Label htmlFor="message">Message</Label>
-              <TextArea
-                id="message"
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                required
-              />
-            </FormGroup>
-            <SubmitButton
-              type="submit"
-              disabled={isSubmitting}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              {isSubmitting ? 'Sending...' : 'Send Message'}
-            </SubmitButton>
-            {submitStatus === 'success' && (
-              <InfoText style={{ color: 'var(--text-primary)' }}>
-                Message sent successfully! I'll get back to you soon.
-              </InfoText>
-            )}
-            {submitStatus === 'error' && (
-              <InfoText style={{ color: '#ff4444' }}>
-                Failed to send message. Please try again later.
-              </InfoText>
-            )}
-          </ContactForm>
-        </ContactContent>
-      </Container>
-    </ContactSection>
+            </label>
+          ))}
+          <label>
+            Message
+            <textarea required rows="5" name="message" />
+          </label>
+          <button className="button primary" disabled={status === 'Sending…'}>
+            Send Message
+          </button>
+          <div role="status">{status}</div>
+        </form>
+      </div>
+    </section>
   )
 }
-
-export default Contact 

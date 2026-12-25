@@ -17,18 +17,22 @@ function App() {
         <div className="app">
           <Navbar />
           <Routes>
-            <Route path="/" element={
-              <>
-                <Hero />
-                <About />
-                <Education />
-                <Projects />
-                <Contact />
-                <Footer />
-              </>
-            } />
+            <Route
+              path="/"
+              element={
+                <main>
+                  <Hero />
+                  <About />
+
+                  <Projects />
+                  <Education />
+                  <Contact />
+                </main>
+              }
+            />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <Footer />
         </div>
       </Router>
     </ThemeProvider>
